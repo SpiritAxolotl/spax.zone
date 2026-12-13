@@ -10,10 +10,12 @@ const detectParkedDomain = (dom=parseHTML(defaultHTML), sld) => {
     "/__ovh/common/img/favicon.ico",
     "https://custom.rebrandly.com/img/rb_favicon_rounded.ico"
   ];
-  const tests = [
+  const parkedTests = [
     _ => document?.title?.includes(`${sld} Resources and Information.`),
     _ => document?.title?.includes(`${sld}.horse is coming soon`),
     _ => document?.title?.match(/porkbun\.com \| parked domain/i),
+    _ => document?.title?.includes(`${sld}.horse is registered at Namecheap`),
+    _ => document?.title?.includes(`Porkbun Marketplace: The domain ${sld}.horse is for sale.`),
     _ => document.querySelector(`#plBanner > img[alt="Namecheap banner"]`) !== null,
     _ => document.querySelector(`#dn-default > h1`)?.textContent === domain,
     _ => icons.some(icon=>document?.querySelector(`link[rel~="icon"][href]`)?.href?.includes(icon)),
@@ -25,20 +27,19 @@ const detectParkedDomain = (dom=parseHTML(defaultHTML), sld) => {
     _ => document.querySelector(`meta[content="NOW"][name="expires"]`),
     //_ => window.getComputedStyle(document.body).backgroundImage.match(/Parking\.jpg/i),
     _ => document.querySelector(`[id^="Parking_2023"]`),
-    _ => document.querySelector(`#GODADDY_FREEMIUM_AD`),
-    _ => document.querySelector(`meta[http-equiv="Refresh"][content="0;url=defaultsite"]`) //this one is blank
+    _ => document.querySelector(`#GODADDY_FREEMIUM_AD`)
   ];
-  return tests.some(test => {
+  return parkedTests.some(test => {
     if (document.head && document.body) {
       try {
         const result = test()
         if (result) {
-          console.log(`Passed parked domain test ${tests.indexOf(test) + 1}!`);
+          console.log(`Passed parked domain test ${parkedTests.indexOf(test) + 1}!`);
         }
         return result;
       } catch (error) {
         if (error)
-        console.log(`Error on parked domain test ${tests.indexOf(test) + 1}:\n`, error.name + ":", error.message);
+        console.log(`Error on parked domain test ${parkedTests.indexOf(test) + 1}:\n`, error.name + ":", error.message);
         return false;
       }
     } else {

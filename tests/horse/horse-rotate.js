@@ -294,7 +294,9 @@ const horseRotate = async (params={sld:"", firstRun:false}) => {
         const url = new URL(fetchResponse.url);
         if (html.includes(`<script>window.onload=function(){window.location.href="/lander"}</script>`)
         || (url.pathname.startsWith("/lander") && document.querySelector(`body > #root:empty`))
-        || (url.pathname.startsWith("/defaultsite") && document.querySelector(`body > #partner:empty`))) {
+        || (url.pathname.startsWith("/defaultsite") && document.querySelector(`body > #partner:empty`))
+        || document.querySelector(`meta[http-equiv="Refresh"][content="0;url=defaultsite"]`)
+        || document.body.innerText.trim() === "") {
           return horseUpdate("blank");
         }
         const detectMetaRedirect = html.match(/<meta\s+http-equiv=Refresh\s+content="\d+;\s*url=(.+?)"\s*>/i);
